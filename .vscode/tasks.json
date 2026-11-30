@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "wails3 dev",
+      "type": "shell",
+      "command": "wails3 dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "go test",
+      "type": "shell",
+      "command": "go test ./...",
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "frontend test",
+      "type": "shell",
+      "command": "npm test",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "generate bindings",
+      "type": "shell",
+      "command": "wails3 generate bindings -ts -i -clean=true",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "editor.formatOnSave": true,
+  "[go]": { "editor.defaultFormatter": "golang.go" },
+  "[svelte]": { "editor.defaultFormatter": "svelte.svelte-vscode" },
+  "[typescript][javascript][json][jsonc][css][html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "svelte.enable-ts-plugin": true,
+  "go.lintTool": "golangci-lint-v2",
+  "go.lintFlags": ["--path-mode=abs"],
+  "eslint.workingDirectories": [
+    { "directory": "frontend", "changeProcessCWD": true }
+  ],
+  "prettier.configPath": "frontend/.prettierrc",
+  "prettier.ignorePath": "frontend/.prettierignore",
+  "files.exclude": { "**/.task": true },
+  "search.exclude": {
+    "**/node_modules": true,
+    "frontend/dist": true,
+    "frontend/bindings": true,
+    "bin": true
+  }
+}
