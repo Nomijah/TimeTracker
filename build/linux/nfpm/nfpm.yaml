@@ -3,7 +3,7 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-name: "timetracker"
+name: "timetowork"
 arch: ${GOARCH}
 platform: "linux"
 version: "0.0.1"
@@ -11,18 +11,18 @@ section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
 description: "Menu bar time tracker"
-vendor: "TimeTracker"
+vendor: "TimeToWork"
 homepage: "https://wails.io"
 license: "MIT"
 release: "1"
 
 contents:
-  - src: "./bin/timetracker"
-    dst: "/usr/local/bin/timetracker"
+  - src: "./bin/timetowork"
+    dst: "/usr/local/bin/timetowork"
   - src: "./build/appicon.png"
-    dst: "/usr/share/icons/hicolor/128x128/apps/timetracker.png"
-  - src: "./build/linux/timetracker.desktop"
-    dst: "/usr/share/applications/timetracker.desktop"
+    dst: "/usr/share/icons/hicolor/128x128/apps/timetowork.png"
+  - src: "./build/linux/timetowork.desktop"
+    dst: "/usr/share/applications/timetowork.desktop"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

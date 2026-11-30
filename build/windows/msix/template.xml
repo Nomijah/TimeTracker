@@ -8,15 +8,15 @@
         AllowPromptForPassword="false">
     </Settings>
     <Installer
-        Path="timetracker"
+        Path="timetowork"
         Arguments=""
-        InstallLocation="C:\Program Files\TimeTracker\TimeTracker">
+        InstallLocation="C:\Program Files\TimeToWork\TimeToWork">
     </Installer>
     <PackageInformation
-        PackageName="TimeTracker"
-        PackageDisplayName="TimeTracker"
-        PublisherName="CN=TimeTracker"
-        PublisherDisplayName="TimeTracker"
+        PackageName="TimeToWork"
+        PackageDisplayName="TimeToWork"
+        PublisherName="CN=TimeToWork"
+        PublisherDisplayName="TimeToWork"
         Version="0.1.0.0"
         PackageDescription="Menu bar time tracker">
         <Capabilities>
@@ -25,10 +25,10 @@
         </Capabilities>
         <Applications>
             <Application
-                Id="com.timetracker.app"
+                Id="io.github.nomijah.timetowork"
                 Description="Menu bar time tracker"
-                DisplayName="TimeTracker"
-                ExecutableName="timetracker"
+                DisplayName="TimeToWork"
+                ExecutableName="timetowork"
                 EntryPoint="Windows.FullTrustApplication">
                 
             </Application>
@@ -41,13 +41,13 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>TimeTracker</DisplayName>
-            <PublisherDisplayName>TimeTracker</PublisherDisplayName>
+            <DisplayName>TimeToWork</DisplayName>
+            <PublisherDisplayName>TimeToWork</PublisherDisplayName>
             <Description>Menu bar time tracker</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
-    <SaveLocation PackagePath="timetracker.msix" />
+    <SaveLocation PackagePath="timetowork.msix" />
     <PackageIntegrity>
         <CertificatePath></CertificatePath>
     </PackageIntegrity>

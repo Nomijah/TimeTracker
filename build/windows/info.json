@@ -7,10 +7,10 @@
 		"0409": {
 			"FileVersion": "0.0.1",
 			"ProductVersion": "0.0.1",
-			"CompanyName": "TimeTracker",
+			"CompanyName": "TimeToWork",
 			"FileDescription": "Menu bar time tracker",
-			"LegalCopyright": "(c) 2026 TimeTracker",
-			"ProductName": "TimeTracker",
+			"LegalCopyright": "(c) 2026 TimeToWork",
+			"ProductName": "TimeToWork",
 			"Comments": "Menu bar time tracker"
 		}
 	}

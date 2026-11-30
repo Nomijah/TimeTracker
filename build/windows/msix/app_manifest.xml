@@ -8,14 +8,14 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.timetracker.app"
-    Publisher="CN=TimeTracker"
+    Name="io.github.nomijah.timetowork"
+    Publisher="CN=TimeToWork"
     Version="0.1.0.0"
     ProcessorArchitecture="arm64" />
   
   <Properties>
-    <DisplayName>TimeTracker</DisplayName>
-    <PublisherDisplayName>TimeTracker</PublisherDisplayName>
+    <DisplayName>TimeToWork</DisplayName>
+    <PublisherDisplayName>TimeToWork</PublisherDisplayName>
     <Description>Menu bar time tracker</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -29,9 +29,9 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.timetracker.app" Executable="timetracker" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="io.github.nomijah.timetowork" Executable="timetowork" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="TimeTracker"
+        DisplayName="TimeToWork"
         Description="Menu bar time tracker"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -41,7 +41,7 @@
       </uap:VisualElements>
       
       <Extensions>
-        <desktop:Extension Category="windows.fullTrustProcess" Executable="timetracker" />
+        <desktop:Extension Category="windows.fullTrustProcess" Executable="timetowork" />
         
         
       </Extensions>
