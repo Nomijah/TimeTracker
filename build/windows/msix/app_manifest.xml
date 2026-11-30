@@ -8,7 +8,7 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.timetracker.app"
+    Name="io.github.nomijah.timetracker"
     Publisher="CN=TimeTracker"
     Version="0.1.0.0"
     ProcessorArchitecture="arm64" />
@@ -29,7 +29,7 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.timetracker.app" Executable="timetracker" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="io.github.nomijah.timetracker" Executable="timetracker" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="TimeTracker"
         Description="Menu bar time tracker"

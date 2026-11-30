@@ -195,6 +195,6 @@ The README needs install steps per platform, the first-launch instructions above
 
 Open questions:
 
-- [ ] App name and icon.
+- [x] App name: **TimeTracker**, bundle ID `io.github.nomijah.timetracker`. Icon still open (default Wails icon for now).
 - [ ] Round durations (e.g. to 15 minutes) in summaries, or show exact minutes?
 - [ ] Week starts on Monday, or follow the system locale?

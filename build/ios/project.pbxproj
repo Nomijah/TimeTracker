@@ -180,7 +180,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.timetracker.app";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.nomijah.timetracker";
 				PRODUCT_NAME = "TimeTracker";
 				CODE_SIGNING_ALLOWED = NO;
 				SDKROOT = iphoneos;
@@ -196,7 +196,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.timetracker.app";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.nomijah.timetracker";
 				PRODUCT_NAME = "TimeTracker";
 				CODE_SIGNING_ALLOWED = NO;
 				SDKROOT = iphoneos;

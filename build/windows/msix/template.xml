@@ -25,7 +25,7 @@
         </Capabilities>
         <Applications>
             <Application
-                Id="com.timetracker.app"
+                Id="io.github.nomijah.timetracker"
                 Description="Menu bar time tracker"
                 DisplayName="TimeTracker"
                 ExecutableName="timetracker"

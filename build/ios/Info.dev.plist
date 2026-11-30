@@ -9,7 +9,7 @@
 		<key>CFBundleGetInfoString</key>
 		<string>Menu bar time tracker</string>
 		<key>CFBundleIdentifier</key>
-		<string>com.timetracker.app.dev</string>
+		<string>io.github.nomijah.timetracker.dev</string>
 		<key>CFBundleName</key>
 		<string>TimeTracker (Dev)</string>
 		<key>CFBundlePackageType</key>
