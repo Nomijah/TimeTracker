@@ -10,7 +10,7 @@
 </script>
 
 <main>
-  <h1>TimeToWork</h1>
+  <h1>TimeTracker</h1>
   <input bind:value={name} placeholder="Your name" />
   <button onclick={greet}>Greet</button>
   <p>{greeting}</p>

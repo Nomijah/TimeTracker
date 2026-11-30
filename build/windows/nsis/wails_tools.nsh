@@ -5,19 +5,19 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "timetowork"
+    !define INFO_PROJECTNAME "timetracker"
 !endif
 !ifndef INFO_COMPANYNAME
-    !define INFO_COMPANYNAME "TimeToWork"
+    !define INFO_COMPANYNAME "TimeTracker"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "TimeToWork"
+    !define INFO_PRODUCTNAME "TimeTracker"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "0.0.1"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "(c) 2026 TimeToWork"
+    !define INFO_COPYRIGHT "(c) 2026 TimeTracker"
 !endif
 !ifndef PRODUCT_EXECUTABLE
     !define PRODUCT_EXECUTABLE "${INFO_PROJECTNAME}.exe"

@@ -195,6 +195,6 @@ The README needs install steps per platform, the first-launch instructions above
 
 Open questions:
 
-- [x] App name: **TimeToWork**, bundle ID `io.github.nomijah.timetowork`. Icon still open (default Wails icon for now).
+- [ ] App name and icon.
 - [ ] Round durations (e.g. to 15 minutes) in summaries, or show exact minutes?
 - [ ] Week starts on Monday, or follow the system locale?
