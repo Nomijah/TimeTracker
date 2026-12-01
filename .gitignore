@@ -4,3 +4,7 @@ bin
 frontend/dist
 frontend/node_modules
 frontend/bindings
+
+# Source art kit: only the files the app actually uses are tracked (see build/)
+images/
+.DS_Store

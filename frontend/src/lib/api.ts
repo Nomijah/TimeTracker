@@ -3,6 +3,7 @@
 export {
   EntryService,
   ProjectService,
+  SettingsService,
 } from '../../bindings/github.com/Nomijah/TimeTracker/internal/service'
 export type {
   Day,
@@ -10,3 +11,4 @@ export type {
   EntryInput,
   Project,
 } from '../../bindings/github.com/Nomijah/TimeTracker/internal/service'
+export type { Scheme } from '../../bindings/github.com/Nomijah/TimeTracker/internal/theme'

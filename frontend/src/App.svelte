@@ -4,9 +4,10 @@
   import type { Project } from './lib/api'
   import { errorMessage } from './lib/errors'
   import Projects from './lib/Projects.svelte'
+  import Settings from './lib/Settings.svelte'
   import Today from './lib/Today.svelte'
 
-  type View = 'today' | 'projects'
+  type View = 'today' | 'projects' | 'settings'
 
   let view = $state<View>('today')
   let projects = $state<Project[]>([])
@@ -53,7 +54,9 @@
 
   {#if view === 'today'}
     <Today {projects} onneedproject={() => (view = 'projects')} />
-  {:else}
+  {:else if view === 'projects'}
     <Projects {projects} onchange={loadProjects} />
+  {:else}
+    <Settings />
   {/if}
 </main>

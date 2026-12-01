@@ -11,6 +11,7 @@ import (
 
 	"github.com/Nomijah/TimeTracker/internal/db"
 	"github.com/Nomijah/TimeTracker/internal/service"
+	"github.com/Nomijah/TimeTracker/internal/theme"
 )
 
 // Wails embeds the built frontend into the binary.
@@ -42,12 +43,15 @@ func main() {
 	}
 	defer func() { _ = conn.Close() }()
 
+	settings := service.NewSettingsService(conn)
+
 	app := application.New(application.Options{
 		Name:        "TimeTracker",
 		Description: "Menu bar time tracker",
 		Services: []application.Service{
 			application.NewService(service.NewProjectService(conn)),
 			application.NewService(service.NewEntryService(conn)),
+			application.NewService(settings),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -67,11 +71,27 @@ func main() {
 			Backdrop:                application.MacBackdropTranslucent,
 			TitleBar:                application.MacTitleBarHiddenInset,
 		},
-		BackgroundColour: application.NewRGB(6, 7, 15),
+		BackgroundColour: windowBackground(settings),
 		URL:              "/",
 	})
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// windowBackground is the native window color shown before the page loads:
+// the chosen scheme's background, so there's no flash of another color.
+func windowBackground(settings *service.SettingsService) application.RGBA {
+	scheme := theme.Default()
+	if id, err := settings.GetColorScheme(); err == nil {
+		if s, ok := theme.ByID(id); ok {
+			scheme = s
+		}
+	}
+	r, g, b, err := scheme.BackgroundRGB()
+	if err != nil {
+		r, g, b, _ = theme.Default().BackgroundRGB()
+	}
+	return application.NewRGB(r, g, b)
 }

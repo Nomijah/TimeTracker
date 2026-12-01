@@ -28,14 +28,21 @@ The full plan is in `docs/PLAN.md`. Read it before starting a milestone.
 ## Code layout
 - `internal/db`: opens SQLite, runs numbered migrations from `internal/db/migrations/NNNN_name.sql` (tracked in `PRAGMA user_version`; the file is copied to `*.bak-*` before any pending migration runs on an existing database).
 - `internal/service`: Wails services (`ProjectService`, `EntryService`). All validation lives here; the schema CHECKs are a second line of defence.
+- `internal/theme`: the color schemes. `schemes.json` is the single source of truth (colors are never hard-coded elsewhere); Go serves it to the frontend, and `frontend/src/lib/theme.ts` turns the chosen scheme into CSS variables that `app.css` derives everything from. The choice is saved in the `settings` table (`color_scheme`).
 - `internal/timeparse`: parses "09:00–11:30" and "2h 30m".
 - `frontend/src/lib`: Svelte components, plus `api.ts`, the only file that imports the generated bindings (tests mock it).
 - The database is in the OS user config dir (`TimeTracker/timetracker.db`); set `TIMETRACKER_DB` to use another file, e.g. for development.
+
+## Images
+- `images/` is the untracked source art kit (all schemes, SVG masters). Don't commit it. Only the files the app actually uses are tracked: `build/appicon.png` (full-bleed, Linux), `build/darwin/icons.icns` and `build/windows/icon.ico`.
+- Those icons are finished files from the kit. `generate:icons` in `build/Taskfile.yml` is a no-op on purpose (the Wails generator takes one image and can't make both a macOS icon and a full-bleed Windows one). To change the icon, replace the three files.
+- The Wails Icon Composer logo (`appicon.icon`, `Assets.car`) and `CFBundleIconName` were removed, because they take precedence over `icons.icns` on macOS.
 
 ## Decisions
 - In the When field a bare number is hours ("2" = 2h) and "1,45" or "1.45" is 1h 45m: the part after the separator is minutes, and only ,15 ,30 and ,45 are accepted. With an `h` suffix a decimal is real decimal hours ("1.5h" = 1h 30m).
 - A duration-only entry ("2h 30m", "2", "1,45") starts where the day's latest entry ends, or at 09:00 on an empty day. It is rejected if it would reach midnight.
 - Project names are unique ignoring case (`COLLATE NOCASE` in migration 1). Entries can't be added to an archived project, but existing entries on one can still be edited.
+- Each color scheme's text must stay readable: `theme.test.ts` checks contrast for every scheme in `schemes.json` (text 7:1, muted text 4.5:1, accent 3:1, text on accent buttons 4.5:1). Add a scheme and the tests tell you if it's too faint.
 - Until the first release, migration 1 may still be edited. After v0.1.0 never edit a shipped migration; add a new one.
 
 ## Workflow

@@ -1,0 +1,95 @@
+{
+  "defaultScheme": "plum-coral",
+  "schemes": [
+    {
+      "id": "plum-coral",
+      "name": "Plum & coral",
+      "description": "Dark plum, mauve bars, coral ring. Warm and playful.",
+      "colors": {
+        "background": "#2D1B3D",
+        "topBar": "#4B2E63",
+        "middleBar": "#8E4A7A",
+        "bottomBar": "#4B2E63",
+        "ringTrack": "#3D2752",
+        "ringProgress": "#FF6B6B",
+        "hand": "#FFE8D6"
+      },
+      "barOpacity": 0.9
+    },
+    {
+      "id": "midnight-amber",
+      "name": "Midnight & amber",
+      "description": "Navy, slate bars, warm amber ring. Calm and classic.",
+      "colors": {
+        "background": "#1F2A44",
+        "topBar": "#4A5A86",
+        "middleBar": "#B65A1E",
+        "bottomBar": "#4A5A86",
+        "ringTrack": "#34405F",
+        "ringProgress": "#FFB020",
+        "hand": "#F4F1EA"
+      },
+      "barOpacity": 0.85
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "description": "Deep green with a sand bar and a soft orange ring.",
+      "colors": {
+        "background": "#12372A",
+        "topBar": "#2F6D55",
+        "middleBar": "#E9C46A",
+        "bottomBar": "#2F6D55",
+        "ringTrack": "#1E4D3B",
+        "ringProgress": "#F4A261",
+        "hand": "#FDF6E3"
+      },
+      "barOpacity": 0.8
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "description": "Light icon: warm off-white, beige bars, red-orange ring.",
+      "colors": {
+        "background": "#F4F1EA",
+        "topBar": "#CFC6B4",
+        "middleBar": "#F2A65A",
+        "bottomBar": "#CFC6B4",
+        "ringTrack": "#E2DCCF",
+        "ringProgress": "#E4572E",
+        "hand": "#1F2A44"
+      },
+      "barOpacity": 1.0
+    },
+    {
+      "id": "graphite-mint",
+      "name": "Graphite & mint",
+      "description": "Near-black, quiet bars, one bright mint accent.",
+      "colors": {
+        "background": "#16181D",
+        "topBar": "#2C313A",
+        "middleBar": "#1F6F52",
+        "bottomBar": "#2C313A",
+        "ringTrack": "#2A2F38",
+        "ringProgress": "#3DDC97",
+        "hand": "#FFFFFF"
+      },
+      "barOpacity": 1.0
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "description": "Blues throughout, with a yellow ring that pops.",
+      "colors": {
+        "background": "#0B3C5D",
+        "topBar": "#1D6A96",
+        "middleBar": "#5FB3D9",
+        "bottomBar": "#1D6A96",
+        "ringTrack": "#144E73",
+        "ringProgress": "#FFD166",
+        "hand": "#FFFFFF"
+      },
+      "barOpacity": 0.7
+    }
+  ]
+}

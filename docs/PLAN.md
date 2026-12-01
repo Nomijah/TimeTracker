@@ -131,6 +131,11 @@ Six milestones, each ending in something you can run. After M2 you can start usi
 - [x] Duration parser for "2h 30m" and "09:00–11:30", with unit tests
 - [x] Projects view, Today view with daily total, day navigation, entry form
 
+**Appearance** (added after M1)
+
+- [x] Six color schemes from the icon kit, switchable in a Settings tab and remembered; default plum & coral. The template background photo is gone: every color comes from the scheme.
+- [x] Plum & coral app icon in the macOS, Windows and Linux build files
+
 **M2 · Menu bar**
 
 - [ ] Tray icon as a macOS template image, so it adapts to light and dark menu bars
