@@ -2,43 +2,52 @@ package main
 
 import (
 	"embed"
-
+	"fmt"
 	"log"
-	"time"
+	"os"
+	"path/filepath"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/Nomijah/TimeTracker/internal/db"
+	"github.com/Nomijah/TimeTracker/internal/service"
 )
 
-// Wails uses Go's `embed` package to embed the frontend files into the binary.
-// Any files in the frontend/dist folder will be embedded into the binary and
-// made available to the frontend.
-// See https://pkg.go.dev/embed for more information.
-
+// Wails embeds the built frontend into the binary.
+//
 //go:embed all:frontend/dist
 var assets embed.FS
 
-func init() {
-	// Register a custom event whose associated data type is string.
-	// This is not required, but the binding generator will pick up registered events
-	// and provide a strongly typed JS/TS API for them.
-	application.RegisterEvent[string]("time")
+// dbPath returns where the SQLite file lives: $TIMETRACKER_DB if set (handy
+// for development), otherwise the OS per-user config directory.
+func dbPath() (string, error) {
+	if p := os.Getenv("TIMETRACKER_DB"); p != "" {
+		return p, nil
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", fmt.Errorf("find user config dir: %w", err)
+	}
+	return filepath.Join(dir, "TimeTracker", "timetracker.db"), nil
 }
 
-// main function serves as the application's entry point. It initializes the application, creates a window,
-// and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
-// logs any error that might occur.
 func main() {
+	path, err := dbPath()
+	if err != nil {
+		log.Fatal(err)
+	}
+	conn, err := db.Open(path)
+	if err != nil {
+		log.Fatalf("open database %s: %v", path, err)
+	}
+	defer func() { _ = conn.Close() }()
 
-	// Create a new Wails application by providing the necessary options.
-	// Variables 'Name' and 'Description' are for application metadata.
-	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
-	// 'Bind' is a list of Go struct instances. The frontend has access to the methods of these instances.
-	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
-		Name:        "timetracker",
+		Name:        "TimeTracker",
 		Description: "Menu bar time tracker",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
+			application.NewService(service.NewProjectService(conn)),
+			application.NewService(service.NewEntryService(conn)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -48,11 +57,6 @@ func main() {
 		},
 	})
 
-	// Create a new window with the necessary options.
-	// 'Title' is the title of the window.
-	// 'Mac' options tailor the window when running on macOS.
-	// 'BackgroundColour' is the background colour of the window.
-	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "TimeTracker",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
@@ -67,21 +71,7 @@ func main() {
 		URL:              "/",
 	})
 
-	// Create a goroutine that emits an event containing the current time every second.
-	// The frontend can listen to this event and update the UI accordingly.
-	go func() {
-		for {
-			now := time.Now().Format(time.RFC1123)
-			app.Event.Emit("time", now)
-			time.Sleep(time.Second)
-		}
-	}()
-
-	// Run the application. This blocks until the application has been exited.
-	err := app.Run()
-
-	// If an error occurred while running the application, log it and exit.
-	if err != nil {
+	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
 }

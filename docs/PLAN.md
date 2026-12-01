@@ -126,10 +126,10 @@ Six milestones, each ending in something you can run. After M2 you can start usi
 
 **M1 · Core logging**
 
-- [ ] SQLite with `modernc.org/sqlite`, database in the app data folder, migration runner
-- [ ] Go services: projects CRUD, add/update/delete entry, `ListDay`; generate TypeScript bindings
-- [ ] Duration parser for "2h 30m" and "09:00–11:30", with unit tests
-- [ ] Projects view, Today view with daily total, day navigation, entry form
+- [x] SQLite with `modernc.org/sqlite`, database in the app data folder, migration runner
+- [x] Go services: projects CRUD, add/update/delete entry, `ListDay`; generate TypeScript bindings
+- [x] Duration parser for "2h 30m" and "09:00–11:30", with unit tests
+- [x] Projects view, Today view with daily total, day navigation, entry form
 
 **M2 · Menu bar**
 

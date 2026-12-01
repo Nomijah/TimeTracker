@@ -25,6 +25,19 @@ The full plan is in `docs/PLAN.md`. Read it before starting a milestone.
 - Reminder logic takes an injectable clock so it can be unit tested.
 - On macOS the app is an accessory app: no Dock icon, and the window is attached to the tray icon.
 
+## Code layout
+- `internal/db`: opens SQLite, runs numbered migrations from `internal/db/migrations/NNNN_name.sql` (tracked in `PRAGMA user_version`; the file is copied to `*.bak-*` before any pending migration runs on an existing database).
+- `internal/service`: Wails services (`ProjectService`, `EntryService`). All validation lives here; the schema CHECKs are a second line of defence.
+- `internal/timeparse`: parses "09:00–11:30" and "2h 30m".
+- `frontend/src/lib`: Svelte components, plus `api.ts`, the only file that imports the generated bindings (tests mock it).
+- The database is in the OS user config dir (`TimeTracker/timetracker.db`); set `TIMETRACKER_DB` to use another file, e.g. for development.
+
+## Decisions
+- In the When field a bare number is hours ("2" = 2h) and "1,45" or "1.45" is 1h 45m: the part after the separator is minutes, and only ,15 ,30 and ,45 are accepted. With an `h` suffix a decimal is real decimal hours ("1.5h" = 1h 30m).
+- A duration-only entry ("2h 30m", "2", "1,45") starts where the day's latest entry ends, or at 09:00 on an empty day. It is rejected if it would reach midnight.
+- Project names are unique ignoring case (`COLLATE NOCASE` in migration 1). Entries can't be added to an archived project, but existing entries on one can still be edited.
+- Until the first release, migration 1 may still be edited. After v0.1.0 never edit a shipped migration; add a new one.
+
 ## Workflow
 - Work on one milestone at a time (M0–M5 in `docs/PLAN.md`), and tick its tasks off there when they're done.
 - Run the Go and frontend tests before calling a task done.

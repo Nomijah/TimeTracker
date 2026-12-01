@@ -1,0 +1,427 @@
+/* TimeTracker styles. This is the only stylesheet; there is no template CSS. */
+
+:root {
+  /* Design tokens: a dark "neon night" theme. */
+  --ink: #06070f; /* darkest base behind the background image */
+  --text: #f4f6fb;
+  --muted: #9aa6c0;
+  --accent: #ff4d4d;
+  --accent-2: #ff2d72; /* pink, used in gradients */
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --radius: 11px;
+  --grad: linear-gradient(135deg, #ff5a4d 0%, #ff2d72 100%);
+
+  /* Spacing scale on the golden ratio (φ ≈ 1.618). */
+  --s-1: 0.618rem;
+  --s-2: 1rem;
+  --s-3: 1.618rem;
+  --s-4: 2.618rem;
+  --s-5: 4.236rem;
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+}
+
+html,
+body {
+  margin: 0;
+  color: var(--text);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  /* Outer margins on the golden scale. No bottom padding: .app adds its own. */
+  padding: var(--s-4) var(--s-4) 0 var(--s-5);
+  /* Chrome isn't selectable (it's an app, not a document); .app opts back in. */
+  -webkit-user-select: none;
+  user-select: none;
+  /* Drag the window by its background; .app opts out so controls stay clickable. */
+  --wails-draggable: drag;
+}
+
+/* The Svelte mount node shouldn't affect layout. */
+#app {
+  display: contents;
+}
+
+/* Fixed full-viewport background: the photo under a dark gradient, weighted to
+   the left where the content sits, so text stays legible. */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 7, 15, 0.94) 0%,
+      rgba(6, 7, 15, 0.78) 32%,
+      rgba(6, 7, 15, 0.42) 64%,
+      rgba(6, 7, 15, 0.3) 100%
+    ),
+    linear-gradient(0deg, rgba(6, 7, 15, 0.7) 0%, rgba(6, 7, 15, 0.1) 45%),
+    url('/bg-desktop.jpg') center / cover no-repeat;
+}
+
+/* ----- App ----------------------------------------------------------------- */
+
+.app {
+  --wails-draggable: no-drag;
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 560px;
+  padding-bottom: var(--s-4);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app h1,
+.app h2 {
+  margin: 0;
+  font-weight: 650;
+}
+.app h1 {
+  font-size: 1.35rem;
+}
+.app h2 {
+  font-size: 1.15rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.empty {
+  margin: var(--s-2) 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+
+.tab {
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.tab.active {
+  background: var(--grad);
+  color: #fff;
+}
+
+.card {
+  padding: var(--s-2);
+  margin-bottom: var(--s-1);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(6px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-1);
+}
+.grow {
+  flex: 1 1 10rem;
+}
+.actions {
+  margin-top: var(--s-1);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: var(--s-1);
+  min-width: 0;
+}
+.field > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.app input[type='text'],
+.app select {
+  --control-height: 2.375rem; /* 38px */
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 0.65rem;
+  border-radius: calc(var(--radius) - 3px);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--text);
+  font: inherit;
+  line-height: normal;
+}
+/* Native selects ignore height/padding in WebKit, so draw our own arrow. */
+.app select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa6c0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+.app input[type='text']:focus,
+.app select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.app select option {
+  color: #111;
+}
+
+.btn {
+  padding: 0.45rem 0.8rem;
+  border-radius: calc(var(--radius) - 3px);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn.primary {
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(255, 45, 114, 0.3);
+}
+.btn.primary:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgba(255, 45, 114, 0.45);
+}
+.btn.danger {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+.btn:focus-visible,
+.tab:focus-visible,
+.swatch:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: var(--s-1) 0;
+  color: #ff8a8a;
+  font-size: 0.9rem;
+}
+
+.daynav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-bottom: var(--s-2);
+}
+.daytitle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+/* The line under the date is always the same height, so swapping the date
+   for the "Back to today" link never shifts the arrows or the content. */
+.daytitle > .muted,
+.daytitle > .linkbtn {
+  height: 1.4rem;
+  line-height: 1.4rem;
+}
+
+.navbtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.navbtn:hover {
+  border-color: var(--muted);
+  background: var(--glass);
+}
+.navbtn:focus-visible,
+.linkbtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.navbtn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.linkbtn {
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.linkbtn:hover {
+  text-decoration: underline;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: var(--s-2) 0 var(--s-1);
+  padding: 0 0.25rem;
+}
+.total strong {
+  font-size: 1.3rem;
+}
+
+ul.entries,
+ul.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry,
+.project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+.entry-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.entry-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+.duration {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+}
+.dot.big {
+  width: 1.3rem;
+  height: 1.3rem;
+  cursor: pointer;
+}
+
+.project.archived {
+  opacity: 0.6;
+}
+.project .name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.35rem 0;
+}
+.swatches.full {
+  flex-basis: 100%;
+}
+.swatch {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.swatch.selected {
+  border-color: #fff;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--s-1);
+  color: var(--muted);
+  font-size: 0.9rem;
+}

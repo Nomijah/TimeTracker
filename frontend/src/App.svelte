@@ -1,17 +1,59 @@
 <script lang="ts">
-  import { GreetService } from '../bindings/github.com/Nomijah/TimeTracker'
+  import { onMount } from 'svelte'
+  import { ProjectService } from './lib/api'
+  import type { Project } from './lib/api'
+  import { errorMessage } from './lib/errors'
+  import Projects from './lib/Projects.svelte'
+  import Today from './lib/Today.svelte'
 
-  let name = $state('')
-  let greeting = $state('')
+  type View = 'today' | 'projects'
 
-  async function greet() {
-    greeting = await GreetService.Greet(name || 'anonymous')
+  let view = $state<View>('today')
+  let projects = $state<Project[]>([])
+  let error = $state('')
+
+  async function loadProjects() {
+    try {
+      projects = (await ProjectService.List(true)) ?? []
+      error = ''
+    } catch (e) {
+      error = errorMessage(e)
+    }
   }
+
+  onMount(loadProjects)
 </script>
 
-<main>
-  <h1>TimeTracker</h1>
-  <input bind:value={name} placeholder="Your name" />
-  <button onclick={greet}>Greet</button>
-  <p>{greeting}</p>
+<main class="app">
+  <header class="topbar">
+    <h1>TimeTracker</h1>
+    <nav aria-label="Views">
+      <button
+        class="tab"
+        class:active={view === 'today'}
+        type="button"
+        aria-current={view === 'today' ? 'page' : undefined}
+        onclick={() => (view = 'today')}
+      >
+        Day
+      </button>
+      <button
+        class="tab"
+        class:active={view === 'projects'}
+        type="button"
+        aria-current={view === 'projects' ? 'page' : undefined}
+        onclick={() => (view = 'projects')}
+      >
+        Projects
+      </button>
+    </nav>
+  </header>
+
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+  {#if view === 'today'}
+    <Today {projects} onneedproject={() => (view = 'projects')} />
+  {:else}
+    <Projects {projects} onchange={loadProjects} />
+  {/if}
 </main>
