@@ -35,7 +35,7 @@ jobs:
       - name: Release scripts and version consistency
         if: runner.os == 'Linux'
         run: |
-          node --test scripts/
+          node --test "scripts/*.test.mjs"
           node scripts/bump-version.mjs --check
 
       - name: Install Linux dependencies
