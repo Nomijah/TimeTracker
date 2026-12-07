@@ -39,6 +39,11 @@
     if (!options.some((p) => p.id === projectId)) projectId = options[0]?.id ?? 0
   })
 
+  /** Puts the cursor in the When field, ready to type. */
+  export function focus() {
+    whenInput?.focus()
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault()
     saving = true

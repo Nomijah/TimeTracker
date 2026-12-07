@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { EntryService } from './api'
   import type { Day, Entry, Project } from './api'
   import EntryForm from './EntryForm.svelte'
@@ -8,14 +9,18 @@
 
   let { projects, onneedproject }: { projects: Project[]; onneedproject: () => void } = $props()
 
+  // The day "today" meant when we last looked. The app can stay open across
+  // midnight, so this is refreshed whenever the window is shown (see rollover).
+  let lastToday = $state(todayISO())
   let date = $state(todayISO())
+  let form: ReturnType<typeof EntryForm> | undefined = $state()
   let day = $state<Day | null>(null)
   let error = $state('')
   let editing = $state<Entry | null>(null)
   let confirmingId = $state<number | null>(null)
   let loadSeq = 0
 
-  const isToday = $derived(date === todayISO())
+  const isToday = $derived(date === lastToday)
 
   async function load(forDate: string) {
     const seq = ++loadSeq
@@ -40,10 +45,33 @@
     confirmingId = null
   }
 
+  // If midnight has passed, move "today" forward, and the view with it when
+  // it was showing the old today.
+  function rollover() {
+    const now = todayISO()
+    if (now === lastToday) return
+    if (date === lastToday) date = now
+    lastToday = now
+  }
+
   function goToday() {
-    date = todayISO()
+    rollover()
+    date = lastToday
     editing = null
     confirmingId = null
+  }
+
+  /** The window was shown: catch up with midnight and focus the entry form. */
+  export function shown() {
+    rollover()
+    form?.focus()
+  }
+
+  /** A reminder was clicked: show today and focus the entry form. */
+  export async function showToday() {
+    goToday()
+    await tick()
+    form?.focus()
   }
 
   async function saved() {
@@ -82,6 +110,7 @@
 
   {#key editing?.id ?? 0}
     <EntryForm
+      bind:this={form}
       {projects}
       {date}
       entry={editing}

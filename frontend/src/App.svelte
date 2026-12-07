@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { ProjectService } from './lib/api'
+  import { onMount, tick } from 'svelte'
+  import { onShowToday, onWindowShown, ProjectService } from './lib/api'
   import type { Project } from './lib/api'
   import { errorMessage } from './lib/errors'
   import Projects from './lib/Projects.svelte'
@@ -22,7 +22,25 @@
     }
   }
 
-  onMount(loadProjects)
+  let today: ReturnType<typeof Today> | undefined = $state()
+
+  onMount(() => {
+    loadProjects()
+    // A clicked reminder: show today's entry form. The window being shown:
+    // focus the form so logging is open, type, enter.
+    const offShowToday = onShowToday(async () => {
+      view = 'today'
+      await tick()
+      await today?.showToday()
+    })
+    const offShown = onWindowShown(() => {
+      if (view === 'today') today?.shown()
+    })
+    return () => {
+      offShowToday()
+      offShown()
+    }
+  })
 </script>
 
 <main class="app">
@@ -47,13 +65,22 @@
       >
         Projects
       </button>
+      <button
+        class="tab"
+        class:active={view === 'settings'}
+        type="button"
+        aria-current={view === 'settings' ? 'page' : undefined}
+        onclick={() => (view = 'settings')}
+      >
+        Settings
+      </button>
     </nav>
   </header>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   {#if view === 'today'}
-    <Today {projects} onneedproject={() => (view = 'projects')} />
+    <Today bind:this={today} {projects} onneedproject={() => (view = 'projects')} />
   {:else if view === 'projects'}
     <Projects {projects} onchange={loadProjects} />
   {:else}

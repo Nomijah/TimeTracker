@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/Nomijah/TimeTracker/internal/reminder"
 	"github.com/Nomijah/TimeTracker/internal/theme"
 )
 
@@ -44,6 +45,18 @@ func (s *SettingsService) SetColorScheme(id string) error {
 		return fmt.Errorf("unknown color scheme %q", id)
 	}
 	return s.set(keyColorScheme, id)
+}
+
+// GetWorkSchedule returns the working hours and days (09:00–17:00, Monday to
+// Friday until changed). Reminders only fire inside it.
+func (s *SettingsService) GetWorkSchedule() (reminder.Schedule, error) {
+	return reminder.LoadSchedule(s.db)
+}
+
+// SetWorkSchedule saves the working hours and days and returns them in
+// canonical form.
+func (s *SettingsService) SetWorkSchedule(schedule reminder.Schedule) (reminder.Schedule, error) {
+	return reminder.SaveSchedule(s.db, schedule)
 }
 
 func (s *SettingsService) get(key string) (value string, found bool, err error) {

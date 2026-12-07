@@ -138,17 +138,24 @@ Six milestones, each ending in something you can run. After M2 you can start usi
 
 **M2 · Menu bar**
 
-- [ ] Tray icon as a macOS template image, so it adapts to light and dark menu bars
-- [ ] Frameless, hidden window attached to the tray icon, hidden on blur
-- [ ] Accessory activation policy on macOS (no Dock icon)
-- [ ] Tray menu with Quit; launch-at-login toggle
+Built, unit-tested and confirmed by hand on macOS. Windows and Linux haven't been looked at yet (they can't be tested in CI).
+
+- [x] Tray icon as a macOS template image, so it adapts to light and dark menu bars (monochrome icons for every platform: template on macOS, black/white pair on Windows, neutral grey on Linux)
+- [x] Frameless, hidden window attached to the tray icon, hidden on blur (popover 420×640)
+- [x] Accessory activation policy on macOS (no Dock icon). Verified: the packaged app is a `UIElement` process.
+- [x] Tray menu with Quit; launch-at-login toggle (also in Settings; Wails has a native autostart manager, so no extra library)
+- [ ] Linux without a tray (e.g. GNOME without the AppIndicator extension): opens an ordinary 520×720 window instead, so the app stays reachable (the window options are unit-tested; the D-Bus detection is only type-checked and needs a real Linux desktop)
+- [ ] Look at the tray and popover on Windows and Linux (icon visibility on light and dark taskbars/panels, popover placement)
 
 **M3 · Reminders**
 
-- [ ] Settings view: work hours and work days
-- [ ] Reminder list: add, edit, enable and disable
-- [ ] Go reminder loop (goroutine + ticker) with an injectable clock, so the logic is unit tested
-- [ ] Wails notifications wired up and tested in a packaged `.app`
+Built, unit-tested and confirmed by hand on macOS. Notifications confirmed working on a packaged, ad-hoc signed `.app` on macOS. Windows and Linux haven't been tried.
+
+- [x] Settings view: work hours and work days
+- [x] Reminder list: add, edit, enable and disable (and delete)
+- [x] Go reminder loop (goroutine + ticker) with an injectable clock, so the logic is unit tested
+- [x] Wails notifications wired up and tested in a packaged `.app` (Settings has a "Send a test notification" button)
+- [x] Clicking a notification opens the popover on today's entry form. Confirmed by hand that a click opens the app; that it lands on the Day view with the When field focused is covered by tests only.
 
 **M4 · Release v0.1**
 

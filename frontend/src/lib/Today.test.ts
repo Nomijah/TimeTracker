@@ -120,3 +120,62 @@ describe('Today', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('database is locked')
   })
 })
+
+describe('Today when the window is shown', () => {
+  afterEach(() => vi.useRealTimers())
+
+  const at = (y: number, m: number, d: number, hh: number, mm: number) =>
+    new Date(y, m - 1, d, hh, mm)
+
+  it('focuses the When field', async () => {
+    const { component } = view()
+    await screen.findByText('planning')
+    component.shown()
+    expect(screen.getByLabelText('When')).toHaveFocus()
+  })
+
+  it('moves "today" forward when midnight has passed while it was open', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(at(2026, 12, 1, 23, 59))
+    const { component } = view()
+    await waitFor(() => expect(listDay).toHaveBeenCalledWith('2026-12-01'))
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
+
+    vi.setSystemTime(at(2026, 12, 2, 0, 1))
+    component.shown()
+
+    await waitFor(() => expect(listDay).toHaveBeenLastCalledWith('2026-12-02'))
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(screen.getByText('Wed, 2 Dec 2026')).toBeInTheDocument()
+  })
+
+  it('leaves a past day alone when midnight passes, and "Back to today" then goes to the new today', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(at(2026, 12, 1, 23, 59))
+    const { component } = view()
+    await waitFor(() => expect(listDay).toHaveBeenCalledWith('2026-12-01'))
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous day' }))
+    await waitFor(() => expect(listDay).toHaveBeenLastCalledWith('2026-11-30'))
+
+    vi.setSystemTime(at(2026, 12, 2, 0, 1))
+    component.shown()
+    expect(listDay).toHaveBeenLastCalledWith('2026-11-30')
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to today' }))
+    await waitFor(() => expect(listDay).toHaveBeenLastCalledWith('2026-12-02'))
+  })
+
+  it('jumps back to today and focuses the form when a reminder is clicked', async () => {
+    const { component } = view()
+    await screen.findByText('planning')
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous day' }))
+    await waitFor(() => expect(listDay).toHaveBeenLastCalledWith(shiftDate(todayISO(), -1)))
+
+    await component.showToday()
+
+    await waitFor(() => expect(listDay).toHaveBeenLastCalledWith(todayISO()))
+    expect(screen.getByLabelText('When')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Back to today' })).not.toBeInTheDocument()
+  })
+})
