@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Day, Project } from './api'
 import { EntryService, onTimerChanged, TimerService } from './api'
 import { rejected, resolved } from '../test-helpers'
-import { shiftDate, todayISO } from './dates'
+import { formatDay, shiftDate, todayISO } from './dates'
 import Today from './Today.svelte'
 
 vi.mock('./api', () => ({
@@ -160,7 +160,7 @@ describe('Today when the window is shown', () => {
 
     await waitFor(() => expect(listDay).toHaveBeenLastCalledWith('2026-12-02'))
     expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
-    expect(screen.getByText('Wed, 2 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText(formatDay('2026-12-02'))).toBeInTheDocument()
   })
 
   it('leaves a past day alone when midnight passes, and "Back to today" then goes to the new today', async () => {

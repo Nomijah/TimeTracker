@@ -117,6 +117,6 @@ describe('describeStart', () => {
   })
 
   it('gives the date for anything older', () => {
-    expect(describeStart('2026-11-29T22:10:00', now)).toMatch(/29 Nov 2026 22:10$/)
+    expect(describeStart('2026-11-29T22:10:00', now)).toBe(`${formatDay('2026-11-29')} 22:10`)
   })
 })
