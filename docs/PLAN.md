@@ -159,10 +159,12 @@ Built, unit-tested and confirmed by hand on macOS. Notifications confirmed worki
 
 **M4 · Release v0.1**
 
-- [ ] Release workflow on version tags: one job per OS running the `wails3` package tasks, universal macOS build
-- [ ] Ad-hoc signing with `codesign --force --deep -s -` on the `.app`, then wrap it in a `.dmg`
-- [ ] README: install and first-launch steps per platform, screenshot
-- [ ] LICENSE and CHANGELOG; tag `v0.1.0`
+Everything is prepared. The macOS part is verified here; the Windows and Linux builds, the workflow itself, the screenshot and the tag are still to do. How to release is in `docs/RELEASING.md`.
+
+- [ ] Release workflow on version tags: one job per OS running the `wails3` package tasks, universal macOS build. Written (`.github/workflows/release.yml`, with a manual dry-run mode) and its YAML checks out, but it has never run: do a manual run from the Actions tab before tagging.
+- [x] Ad-hoc signing with `codesign --force --deep -s -` on the `.app`, then wrap it in a `.dmg`. Verified locally with `wails3 task release:macos`: universal binary (x86_64 + arm64), signature verifies, the `.dmg` verifies and holds `TimeTracker.app` and an Applications shortcut, and the app launches.
+- [ ] README: install and first-launch steps per platform, screenshot. Written; the screenshot of the popover is missing (add `docs/screenshot.png`).
+- [ ] LICENSE and CHANGELOG; tag `v0.1.0`. MIT `LICENSE` and `CHANGELOG.md` are written, and the version is already 0.1.0 everywhere (`node scripts/bump-version.mjs --check`). The tag is the last step, after the workflow dry run and the screenshot.
 
 **M5 · Version 1.0**
 

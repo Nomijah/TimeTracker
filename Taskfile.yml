@@ -39,6 +39,19 @@ tasks:
     cmds:
       - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
 
+  release:macos:
+    summary: Universal (Apple Silicon + Intel), ad-hoc signed TimeTracker.app in a .dmg, in bin/ (macOS only)
+    platforms: [darwin]
+    cmds:
+      - task: darwin:package:universal
+      # The build names everything after the lowercase binary; users should see "TimeTracker".
+      # (A case-only rename: fine on macOS's case-insensitive file system.)
+      - mv "{{.BIN_DIR}}/{{.APP_NAME}}.app" "{{.BIN_DIR}}/TimeTracker.app"
+      - codesign --verify --deep --strict "{{.BIN_DIR}}/TimeTracker.app"
+      - task: darwin:create:dmg
+        vars:
+          APP_NAME: TimeTracker
+
   install:msix:tools:
     summary: Installs tools required for Windows MSIX packaging
     cmds:
