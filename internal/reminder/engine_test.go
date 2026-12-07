@@ -31,10 +31,13 @@ type fakeStore struct {
 	scheduleErr error
 	remindErr   error
 	entryErr    error
+	timer       bool
+	timerErr    error
 }
 
 func (s *fakeStore) Reminders() ([]Reminder, error) { return s.reminders, s.remindErr }
 func (s *fakeStore) Schedule() (Schedule, error)    { return s.schedule, s.scheduleErr }
+func (s *fakeStore) TimerRunning() (bool, error)    { return s.timer, s.timerErr }
 func (s *fakeStore) LastEntryEnd(date string) (int, bool, error) {
 	m, ok := s.lastEntry[date]
 	return m, ok, s.entryErr
@@ -279,6 +282,39 @@ func TestIdleOutsideWorkingHoursAndWithZeroMinutes(t *testing.T) {
 	}
 }
 
+func TestIdleRemindersPauseWhileATimerRuns(t *testing.T) {
+	e := newEnv(idle(1, 120))
+	e.tickAt(t, at(tue, 9, 0))
+	e.store.timer = true
+	e.tickAt(t, at(tue, 11, 0)) // would fire (nothing logged since 09:00) if no timer ran
+	e.tickAt(t, at(tue, 14, 0))
+	if e.count() != 0 {
+		t.Fatalf("sent %d while a timer was running", e.count())
+	}
+
+	// The timer stops and its entry ends now: a fresh idle period starts then.
+	e.store.timer = false
+	e.store.lastEntry[tue.Format("2006-01-02")] = 14*60 + 5
+	e.tickAt(t, at(tue, 15, 0))
+	if e.count() != 0 {
+		t.Errorf("fired %d minutes after the timer's entry ended, before the idle time", 55)
+	}
+	e.tickAt(t, at(tue, 16, 5))
+	if e.count() != 1 {
+		t.Errorf("sent %d; want the reminder 2h after the timer's entry", e.count())
+	}
+}
+
+func TestScheduledRemindersStillFireWhileATimerRuns(t *testing.T) {
+	e := newEnv(scheduled(1, "16:30"))
+	e.store.timer = true
+	e.tickAt(t, at(tue, 16, 29))
+	e.tickAt(t, at(tue, 16, 30))
+	if e.count() != 1 {
+		t.Errorf("sent %d; a scheduled reminder (a good moment to stop) should still appear", e.count())
+	}
+}
+
 func TestSeveralRemindersAreIndependent(t *testing.T) {
 	e := newEnv(scheduled(1, "11:00"), idle(2, 120), scheduled(3, "11:00"))
 	e.tickAt(t, at(tue, 10, 59))
@@ -316,6 +352,13 @@ func TestErrorsAreReportedWithoutStoppingOtherReminders(t *testing.T) {
 	e.tickAt2(t, at(tue, 10, 59), at(tue, 11, 0))
 	if e.count() != 2 {
 		t.Errorf("tried %d notifications; want both", e.count())
+	}
+
+	e = newEnv(scheduled(1, "11:00"))
+	e.store.timerErr = errors.New("db gone")
+	e.clock.now = at(tue, 11, 0)
+	if err := e.engine.Tick(); err == nil || !strings.Contains(err.Error(), "timer") {
+		t.Errorf("timer error: %v", err)
 	}
 
 	e = newEnv(idle(1, 60))

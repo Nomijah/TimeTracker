@@ -1,7 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.svelte'
-import { EntryService, onShowToday, onWindowShown, ProjectService } from './lib/api'
+import {
+  EntryService,
+  onShowToday,
+  onTimerChanged,
+  onWindowShown,
+  ProjectService,
+  TimerService,
+} from './lib/api'
 import { todayISO } from './lib/dates'
 import { resolved } from './test-helpers'
 
@@ -12,6 +19,8 @@ vi.mock('./lib/api', () => ({
   LaunchService: {},
   ReminderService: {},
   NotifyService: {},
+  TimerService: { Current: vi.fn() },
+  onTimerChanged: vi.fn(),
   onShowToday: vi.fn(),
   onWindowShown: vi.fn(),
   onLaunchAtLoginChanged: vi.fn(),
@@ -32,6 +41,8 @@ beforeEach(() => {
     resolved([{ id: 1, name: 'Work', color: '#4f7cff', archived: false }]),
   )
   listDay.mockImplementation((d) => resolved({ date: d, totalMinutes: 0, entries: [] }))
+  vi.mocked(TimerService.Current).mockImplementation(() => resolved(null))
+  vi.mocked(onTimerChanged).mockImplementation(() => () => {})
   subscribeToday.mockImplementation((cb) => {
     showToday = cb
     return unsubscribe

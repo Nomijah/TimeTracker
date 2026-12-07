@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { tick } from 'svelte'
-  import { EntryService } from './api'
-  import type { Day, Entry, Project } from './api'
+  import { onMount, tick } from 'svelte'
+  import { EntryService, onTimerChanged, TimerService } from './api'
+  import type { Day, Entry, Project, Running } from './api'
   import EntryForm from './EntryForm.svelte'
   import { formatDay, shiftDate, todayISO } from './dates'
   import { errorMessage } from './errors'
   import { formatMinutes } from './format'
+  import TimerBanner from './TimerBanner.svelte'
 
   let { projects, onneedproject }: { projects: Project[]; onneedproject: () => void } = $props()
 
@@ -16,6 +17,8 @@
   let form: ReturnType<typeof EntryForm> | undefined = $state()
   let day = $state<Day | null>(null)
   let error = $state('')
+  let status = $state('')
+  let timer = $state<Running | null>(null)
   let editing = $state<Entry | null>(null)
   let confirmingId = $state<number | null>(null)
   let loadSeq = 0
@@ -38,6 +41,47 @@
   $effect(() => {
     load(date)
   })
+
+  async function loadTimer() {
+    try {
+      timer = await TimerService.Current()
+    } catch (e) {
+      error = errorMessage(e)
+    }
+  }
+
+  onMount(() => {
+    loadTimer()
+    // The timer can start, stop or ask a question by itself (the auto-stop, a
+    // notification button), so follow what Go says.
+    return onTimerChanged(() => {
+      loadTimer()
+      load(date)
+    })
+  })
+
+  async function startTimer(projectId: number, note: string, startAt: string) {
+    status = ''
+    await TimerService.Start(projectId, note, startAt) // a failure is shown by the form
+    await loadTimer()
+  }
+
+  // Runs one of the timer's actions, then shows the timer and the day as they are now.
+  async function timerAction(action: () => Promise<unknown>) {
+    status = ''
+    try {
+      const result = await action()
+      if ((result as { discarded?: boolean } | undefined)?.discarded) {
+        status = 'Less than a minute was recorded, so nothing was saved.'
+      }
+      error = ''
+    } catch (e) {
+      error = errorMessage(e)
+    } finally {
+      await loadTimer()
+      await load(date)
+    }
+  }
 
   function go(days: number) {
     date = shiftDate(date, days)
@@ -91,6 +135,19 @@
 </script>
 
 <section>
+  <!-- The running timer comes first, right under the top bar. -->
+  {#if timer}
+    <TimerBanner
+      {timer}
+      onpause={() => timerAction(() => TimerService.Pause())}
+      onresume={() => timerAction(() => TimerService.Resume())}
+      onstop={() => timerAction(() => TimerService.Stop())}
+      ondiscard={() => timerAction(() => TimerService.Discard())}
+      onkeep={() => timerAction(() => TimerService.KeepRunning())}
+      onstopmidnight={() => timerAction(() => TimerService.StopAtMidnight())}
+    />
+  {/if}
+
   <div class="daynav">
     <button class="navbtn" type="button" aria-label="Previous day" onclick={() => go(-1)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -114,6 +171,7 @@
       {projects}
       {date}
       entry={editing}
+      timer={{ running: timer !== null, onstart: startTimer }}
       onsaved={saved}
       oncancel={editing ? () => (editing = null) : undefined}
       {onneedproject}
@@ -121,6 +179,7 @@
   {/key}
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if status}<p class="muted" role="status">{status}</p>{/if}
 
   <div class="total">
     <span class="muted">Total</span>

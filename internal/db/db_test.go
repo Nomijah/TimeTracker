@@ -21,15 +21,15 @@ func open(t *testing.T) (*sql.DB, string) {
 
 func TestOpenCreatesSchema(t *testing.T) {
 	conn, _ := open(t)
-	for _, table := range []string{"projects", "entries", "reminders", "settings"} {
+	for _, table := range []string{"projects", "entries", "reminders", "settings", "timer", "timer_segment"} {
 		var n int
 		if err := conn.QueryRow("SELECT COUNT(*) FROM " + table).Scan(&n); err != nil {
 			t.Errorf("table %s: %v", table, err)
 		}
 	}
 	var v int
-	if err := conn.QueryRow("PRAGMA user_version").Scan(&v); err != nil || v != 1 {
-		t.Errorf("user_version = %d, %v; want 1", v, err)
+	if err := conn.QueryRow("PRAGMA user_version").Scan(&v); err != nil || v != 3 {
+		t.Errorf("user_version = %d, %v; want 3", v, err)
 	}
 }
 
@@ -163,6 +163,107 @@ func TestBackupCopiesFile(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(matches[0]); string(b) != "data" {
 		t.Errorf("backup content = %q", b)
+	}
+}
+
+func TestSchemaAllowsOnlyOneTimer(t *testing.T) {
+	conn, _ := open(t)
+	if _, err := conn.Exec("INSERT INTO projects (id, name) VALUES (1, 'a'), (2, 'b')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("INSERT INTO timer (id, project_id, started_at) VALUES (1, 1, '2026-12-01T09:00:00')"); err != nil {
+		t.Fatalf("first timer rejected: %v", err)
+	}
+	if _, err := conn.Exec("INSERT INTO timer (id, project_id, started_at) VALUES (1, 2, '2026-12-01T10:00:00')"); err == nil {
+		t.Error("a second timer with the same id was accepted")
+	}
+	if _, err := conn.Exec("INSERT INTO timer (id, project_id, started_at) VALUES (2, 2, '2026-12-01T10:00:00')"); err == nil {
+		t.Error("a timer with an id other than 1 was accepted, so more than one could run")
+	}
+	if _, err := conn.Exec("DELETE FROM projects WHERE id = 1"); err == nil {
+		t.Error("deleted a project that a timer is running on")
+	}
+}
+
+func TestUpgradeFromVersion1KeepsDataAndBacksUp(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.db")
+	migs, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := rawOpen(t, path)
+	if err := migrate(raw, path, migs[:1]); err != nil { // an install that only has the first migration
+		t.Fatal(err)
+	}
+	if _, err := raw.Exec("INSERT INTO projects (id, name) VALUES (1, 'kept')"); err != nil {
+		t.Fatal(err)
+	}
+	_ = raw.Close()
+
+	conn, err := Open(path) // the new version opens it
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	var n int
+	if err := conn.QueryRow("SELECT COUNT(*) FROM projects WHERE name = 'kept'").Scan(&n); err != nil || n != 1 {
+		t.Errorf("existing data lost: %d, %v", n, err)
+	}
+	if err := conn.QueryRow("SELECT COUNT(*) FROM timer").Scan(&n); err != nil {
+		t.Errorf("timer table missing after upgrade: %v", err)
+	}
+	if matches, _ := filepath.Glob(path + ".bak-1-*"); len(matches) != 1 {
+		t.Errorf("want one backup of the version-1 database, got %v", matches)
+	}
+}
+
+func TestUpgradeFromVersion2KeepsARunningTimerRunning(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "v2.db")
+	migs, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := rawOpen(t, path)
+	if err := migrate(raw, path, migs[:2]); err != nil { // an install from before pausing existed
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		"INSERT INTO projects (id, name) VALUES (1, 'Work')",
+		"INSERT INTO timer (id, project_id, started_at) VALUES (1, 1, '2026-12-01T09:00:12')",
+	} {
+		if _, err := raw.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = raw.Close()
+
+	conn, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	var started, running string
+	if err := conn.QueryRow("SELECT started_at, run_started_at FROM timer").Scan(&started, &running); err != nil {
+		t.Fatal(err)
+	}
+	if running != started {
+		t.Errorf("run_started_at = %q; a timer that was running must stay running, from %q", running, started)
+	}
+	if matches, _ := filepath.Glob(path + ".bak-2-*"); len(matches) != 1 {
+		t.Errorf("want one backup of the version-2 database, got %v", matches)
+	}
+}
+
+func TestSegmentsMustEndAfterTheyStart(t *testing.T) {
+	conn, _ := open(t)
+	if _, err := conn.Exec("INSERT INTO timer_segment (start_at, end_at) VALUES ('2026-12-01T09:00:00', '2026-12-01T10:00:00')"); err != nil {
+		t.Errorf("valid segment rejected: %v", err)
+	}
+	if _, err := conn.Exec("INSERT INTO timer_segment (start_at, end_at) VALUES ('2026-12-01T10:00:00', '2026-12-01T10:00:00')"); err == nil {
+		t.Error("an empty segment was accepted")
+	}
+	if _, err := conn.Exec("INSERT INTO timer_segment (start_at, end_at) VALUES ('2026-12-01T11:00:00', '2026-12-01T10:00:00')"); err == nil {
+		t.Error("a segment ending before it starts was accepted")
 	}
 }
 

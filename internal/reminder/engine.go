@@ -33,6 +33,9 @@ type Store interface {
 	// LastEntryEnd returns the latest end time (minutes since midnight) of
 	// any entry on date ("YYYY-MM-DD"), and false if there are none.
 	LastEntryEnd(date string) (minutes int, ok bool, err error)
+	// TimerRunning reports whether a timer is running, which means the user is
+	// logging time right now.
+	TimerRunning() (bool, error)
 }
 
 // Notification is what to show the user.
@@ -57,7 +60,8 @@ type Notifier interface {
 //   - An idle reminder fires when nothing has been logged for its idle time,
 //     counted from the end of today's latest entry, or from the start of work
 //     if nothing has been logged today. It then waits the same time again
-//     before repeating.
+//     before repeating. While a timer is running it doesn't fire: the user is
+//     obviously working.
 //
 // An Engine is not safe for concurrent use; call Tick from one goroutine.
 type Engine struct {
@@ -117,6 +121,11 @@ func (e *Engine) Tick() error {
 		return fmt.Errorf("read reminders: %w", err)
 	}
 
+	timerRunning, err := e.store.TimerRunning()
+	if err != nil {
+		return fmt.Errorf("read timer: %w", err)
+	}
+
 	var errs []error
 	for _, r := range reminders {
 		if !r.Enabled {
@@ -128,6 +137,9 @@ func (e *Engine) Tick() error {
 		case KindScheduled:
 			n, due = e.scheduled(r, prev, now)
 		case KindIdle:
+			if timerRunning {
+				continue
+			}
 			n, due, err = e.idle(r, sched, now)
 			if err != nil {
 				errs = append(errs, err)

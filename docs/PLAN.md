@@ -50,7 +50,7 @@ The MVP covers exactly what you need daily: projects, time slots, a day view, re
 | Week summary per project | v1.0 | The numbers you copy into your timesheet |
 | CSV export | v1.0 | Date range picker |
 | Auto-updates | v1.0 | From GitHub Releases |
-| Start/stop timer | Later | Creates the slot for you |
+| Start/stop timer | v0.1 | Creates the slot for you; pause and resume (one entry per stretch); stops by itself 2 h after work ends; asks at midnight |
 | Snooze from the notification | Later | "Remind me in 30 min" |
 | Overlap warning | Later | Flags slots that overlap on the same day |
 | Global keyboard shortcut | Later | Opens the popover from anywhere |

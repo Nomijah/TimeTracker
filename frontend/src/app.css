@@ -441,6 +441,17 @@ ul.projects {
   gap: 0.35rem;
   padding: 0.35rem 0;
 }
+/* In the Add project box the dots and the button share the input's height,
+   centered, so they line up with the name field. */
+.add-project .swatches {
+  min-height: 2.375rem;
+  align-items: center;
+  padding: 0;
+}
+.add-project > .btn {
+  height: 2.375rem;
+  margin-bottom: var(--s-1); /* same as .field, so the bottoms line up */
+}
 .swatches.full {
   flex-basis: 100%;
 }
@@ -583,6 +594,58 @@ ul.reminder-list {
 }
 .scheme-name {
   font-weight: 650;
+}
+
+/* ----- Timer --------------------------------------------------------------- */
+
+.timer {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--glass));
+}
+.hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+
+.timer.paused {
+  border-color: var(--glass-border);
+  background: var(--glass);
+}
+.timer.paused .elapsed {
+  color: var(--muted);
+}
+.timer-main {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.elapsed {
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.dot.pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot.pulse {
+    animation: none;
+  }
+}
+.timer-question {
+  margin-top: var(--s-1);
+  padding: var(--s-1);
+  border-radius: calc(var(--radius) - 3px);
+  background: var(--glass-strong);
+}
+.timer-question p {
+  margin: 0 0 0.5rem;
 }
 
 .visually-hidden {

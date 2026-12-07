@@ -57,6 +57,8 @@ Click the icon to open the window; it hides again when you click away or press E
 
 A length with no start time begins where your last entry that day ended, or at 09:00 if there is none. A slot can't cross midnight.
 
+**Timer.** To track time as you work, pick a project and press **Start timer** instead of typing a time. If you started working a while ago, type the time you started in the **When** field first (`9` or `09:30`) and the timer counts from then; the time has to be earlier today. (With **Add entry**, a plain `9` still means nine hours.) Use **Pause** for a break and **Resume** afterwards; the paused time isn't counted. Press **Stop timer** when you finish and the entries are made for you: one for each stretch you worked, so a day with a break gives two entries. A stretch under a minute isn't saved. The timer keeps running if you close the window or quit the app. It stops by itself two hours after your work day ends (the entry ends at that time; a timer you left paused ends then too, and keeps what it had recorded), and if it's still running at midnight you're asked whether to keep it going.
+
 **Projects** can be renamed, recoloured and archived. Archived projects keep their old entries.
 
 **Reminders** (Settings): at a set time on the days you choose, or after a period with nothing logged. They only appear during the work hours you set, and clicking one opens today's entry form. *Send a test notification* checks that notifications work.

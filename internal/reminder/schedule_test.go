@@ -148,6 +148,22 @@ func TestSQLStoreRemindersAndLastEntryEnd(t *testing.T) {
 	}
 }
 
+func TestSQLStoreTimerRunning(t *testing.T) {
+	s := openDB(t)
+	if running, err := s.TimerRunning(); err != nil || running {
+		t.Fatalf("TimerRunning = %v, %v; want false", running, err)
+	}
+	if _, err := s.DB.Exec("INSERT INTO projects (id, name) VALUES (1, 'p')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB.Exec("INSERT INTO timer (id, project_id, started_at) VALUES (1, 1, '2026-12-01T09:00:00')"); err != nil {
+		t.Fatal(err)
+	}
+	if running, err := s.TimerRunning(); err != nil || !running {
+		t.Errorf("TimerRunning = %v, %v; want true", running, err)
+	}
+}
+
 func TestSQLStoreRejectsCorruptWeekdays(t *testing.T) {
 	s := openDB(t)
 	if _, err := s.DB.Exec("INSERT INTO reminders (kind, time, weekdays) VALUES ('scheduled', '11:45', 'mon')"); err != nil {

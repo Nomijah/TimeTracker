@@ -10,6 +10,7 @@
     onsaved,
     oncancel,
     onneedproject,
+    timer,
   }: {
     projects: Project[]
     date: string
@@ -17,6 +18,13 @@
     onsaved: (saved: Entry) => void
     oncancel?: () => void
     onneedproject: () => void
+    // Shows a Start timer button (on the new-entry form only). startAt is what is
+    // typed in When: empty to start now, or a time like "9" to start from then.
+    // onstart may throw; its message is shown here.
+    timer?: {
+      running: boolean
+      onstart: (projectId: number, note: string, startAt: string) => Promise<void>
+    }
   } = $props()
 
   // Archived projects can't take new entries, but an entry being edited may
@@ -42,6 +50,17 @@
   /** Puts the cursor in the When field, ready to type. */
   export function focus() {
     whenInput?.focus()
+  }
+
+  async function startTimer() {
+    try {
+      await timer?.onstart(projectId, note, when)
+      error = ''
+      note = ''
+      when = ''
+    } catch (e) {
+      error = errorMessage(e)
+    }
   }
 
   async function submit(event: SubmitEvent) {
@@ -99,12 +118,31 @@
       <input type="text" bind:value={note} placeholder="Optional" autocomplete="off" />
     </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if timer && !entry}
+      <p class="muted hint">
+        Start timer begins now, or from an earlier time if you type it in When first (like 9 or
+        09:30).
+      </p>
+    {/if}
     <div class="row actions">
       <button class="btn primary" type="submit" disabled={saving}>
         {entry ? 'Save changes' : 'Add entry'}
       </button>
       {#if oncancel}
         <button class="btn" type="button" onclick={oncancel}>Cancel</button>
+      {/if}
+      {#if timer && !entry}
+        <button
+          class="btn"
+          type="button"
+          disabled={timer.running}
+          title={timer.running
+            ? 'A timer is already running'
+            : 'Start now, or from the time typed in When (like 9 or 09:30)'}
+          onclick={startTimer}
+        >
+          ▶ Start timer
+        </button>
       {/if}
     </div>
   </form>

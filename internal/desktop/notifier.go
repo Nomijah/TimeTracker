@@ -4,6 +4,15 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
 	"github.com/Nomijah/TimeTracker/internal/reminder"
+	"github.com/Nomijah/TimeTracker/internal/timer"
+)
+
+// The buttons on the "your timer is still running" notification. The ids come
+// back in the notification response.
+const (
+	ActionKeepTimer = "timer-keep"
+	ActionStopTimer = "timer-stop"
+	timerCategory   = "timer-question"
 )
 
 // Notifier shows desktop notifications through Wails' notification service.
@@ -22,6 +31,28 @@ func NewNotifier(ns *notifications.NotificationService) *Notifier {
 // Notify shows a reminder.
 func (n *Notifier) Notify(x reminder.Notification) error {
 	return n.Send(x.ID, x.Title, x.Body)
+}
+
+// RegisterCategories sets up the notification buttons. Call it once the app is running.
+func (n *Notifier) RegisterCategories() error {
+	return n.ns.RegisterNotificationCategory(notifications.NotificationCategory{
+		ID: timerCategory,
+		Actions: []notifications.NotificationAction{
+			{ID: ActionKeepTimer, Title: "Keep running"},
+			{ID: ActionStopTimer, Title: "Stop timer"},
+		},
+	})
+}
+
+// NotifyTimer shows a timer notification: with Keep running / Stop buttons if
+// it asks a question, plain otherwise.
+func (n *Notifier) NotifyTimer(x timer.Notice) error {
+	options := notifications.NotificationOptions{ID: x.ID, Title: x.Title, Body: x.Body}
+	if x.Prompt {
+		options.CategoryID = timerCategory
+		return n.ns.SendNotificationWithActions(options)
+	}
+	return n.ns.SendNotification(options)
 }
 
 // Send shows a notification.

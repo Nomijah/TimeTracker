@@ -85,6 +85,15 @@ func (s SQLStore) LastEntryEnd(date string) (int, bool, error) {
 	return h*60 + m, true, nil
 }
 
+// TimerRunning reports whether a timer is running.
+func (s SQLStore) TimerRunning() (bool, error) {
+	var n int
+	if err := s.DB.QueryRow("SELECT COUNT(*) FROM timer").Scan(&n); err != nil {
+		return false, err
+	}
+	return n > 0, nil
+}
+
 // LoadSchedule reads the working schedule from the settings table. Missing
 // values fall back to the defaults, so a fresh database works.
 func LoadSchedule(db *sql.DB) (Schedule, error) {

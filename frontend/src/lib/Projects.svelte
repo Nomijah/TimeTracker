@@ -60,7 +60,7 @@
 </script>
 
 <section>
-  <form class="card row" onsubmit={add}>
+  <form class="card row add-project" onsubmit={add}>
     <label class="field grow">
       <span>New project</span>
       <input type="text" bind:value={newName} placeholder="Project name" autocomplete="off" />
