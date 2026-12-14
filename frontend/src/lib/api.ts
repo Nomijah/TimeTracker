@@ -23,6 +23,8 @@ export type {
   EntryInput,
   Project,
   ReminderInput,
+  Week,
+  WeekProject,
 } from '../../bindings/github.com/Nomijah/TimeTracker/internal/service'
 export type {
   Kind,

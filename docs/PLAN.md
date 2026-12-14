@@ -168,7 +168,7 @@ Everything is prepared. The macOS part is verified here; the Windows and Linux b
 
 **M5 · Version 1.0**
 
-- [ ] Week view with totals per project
+- [x] Week view with totals per project (Week tab: projects × Monday–Sunday, with day and week totals; `EntryService.ListWeek`)
 - [ ] CSV export for a date range
 - [ ] Wails updater pointed at GitHub Releases, with an update prompt in the app
 - [ ] Tag `v1.0.0` and confirm a v0.1 install updates to it
@@ -210,5 +210,5 @@ The README needs install steps per platform, the first-launch instructions above
 Open questions:
 
 - [x] App name: **TimeTracker**, bundle ID `io.github.nomijah.timetracker`. Icon still open (default Wails icon for now).
-- [ ] Round durations (e.g. to 15 minutes) in summaries, or show exact minutes?
-- [ ] Week starts on Monday, or follow the system locale?
+- [x] Round durations in summaries? No: the week view shows exact minutes.
+- [x] Week starts on Monday (the week view too).

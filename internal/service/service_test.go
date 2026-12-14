@@ -274,3 +274,49 @@ func TestUpdateAndDelete(t *testing.T) {
 		t.Errorf("entry still listed after delete: %+v", day)
 	}
 }
+
+func TestListWeek(t *testing.T) {
+	ps, es := setup(t)
+	a := mustProject(t, ps, "Alpha")
+	b := mustProject(t, ps, "beta")
+	unused := mustProject(t, ps, "Unused")
+	_ = unused
+	add := func(p Project, date, when string) {
+		t.Helper()
+		if _, err := es.Add(EntryInput{ProjectID: p.ID, Date: date, When: when}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add(a, "2026-12-07", "09:00–10:30") // Monday
+	add(a, "2026-12-07", "11:00–11:30")
+	add(b, "2026-12-09", "09:00–11:00")
+	add(a, "2026-12-13", "10:00–11:00") // Sunday
+	add(a, "2026-12-06", "10:00–12:00") // previous Sunday: outside
+	add(a, "2026-12-14", "10:00–12:00") // next Monday: outside
+
+	for _, date := range []string{"2026-12-07", "2026-12-10", "2026-12-13"} {
+		w, err := es.ListWeek(date)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if w.Start != "2026-12-07" || w.End != "2026-12-13" || len(w.Days) != 7 {
+			t.Fatalf("%s: week = %s..%s, %d days", date, w.Start, w.End, len(w.Days))
+		}
+		if len(w.Projects) != 2 || w.Projects[0].ProjectName != "Alpha" || w.Projects[1].ProjectName != "beta" {
+			t.Fatalf("%s: projects = %+v", date, w.Projects)
+		}
+		if got := w.Projects[0].Minutes; got[0] != 120 || got[6] != 60 || w.Projects[0].TotalMinutes != 180 {
+			t.Errorf("%s: alpha = %v (%d)", date, got, w.Projects[0].TotalMinutes)
+		}
+		if w.Projects[1].Minutes[2] != 120 || w.DayTotals[0] != 120 || w.DayTotals[2] != 120 || w.TotalMinutes != 300 {
+			t.Errorf("%s: beta/totals = %v %v %d", date, w.Projects[1].Minutes, w.DayTotals, w.TotalMinutes)
+		}
+	}
+
+	empty, err := es.ListWeek("2026-01-01")
+	if err != nil || len(empty.Projects) != 0 || empty.TotalMinutes != 0 || empty.Start != "2025-12-29" {
+		t.Errorf("empty week: %+v, %v", empty, err)
+	}
+	_, err = es.ListWeek("nope")
+	wantErr(t, err, "not a date")
+}

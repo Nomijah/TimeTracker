@@ -6,8 +6,9 @@
   import Projects from './lib/Projects.svelte'
   import Settings from './lib/Settings.svelte'
   import Today from './lib/Today.svelte'
+  import Week from './lib/Week.svelte'
 
-  type View = 'today' | 'projects' | 'settings'
+  type View = 'today' | 'week' | 'projects' | 'settings'
 
   let view = $state<View>('today')
   let projects = $state<Project[]>([])
@@ -58,6 +59,15 @@
       </button>
       <button
         class="tab"
+        class:active={view === 'week'}
+        type="button"
+        aria-current={view === 'week' ? 'page' : undefined}
+        onclick={() => (view = 'week')}
+      >
+        Week
+      </button>
+      <button
+        class="tab"
         class:active={view === 'projects'}
         type="button"
         aria-current={view === 'projects' ? 'page' : undefined}
@@ -81,6 +91,8 @@
 
   {#if view === 'today'}
     <Today bind:this={today} {projects} onneedproject={() => (view = 'projects')} />
+  {:else if view === 'week'}
+    <Week />
   {:else if view === 'projects'}
     <Projects {projects} onchange={loadProjects} />
   {:else}

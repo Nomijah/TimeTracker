@@ -14,7 +14,13 @@ import { resolved } from './test-helpers'
 
 vi.mock('./lib/api', () => ({
   ProjectService: { List: vi.fn() },
-  EntryService: { ListDay: vi.fn(), Add: vi.fn(), Update: vi.fn(), Delete: vi.fn() },
+  EntryService: {
+    ListDay: vi.fn(),
+    ListWeek: vi.fn(),
+    Add: vi.fn(),
+    Update: vi.fn(),
+    Delete: vi.fn(),
+  },
   SettingsService: {},
   LaunchService: {},
   ReminderService: {},
@@ -63,13 +69,27 @@ describe('App navigation', () => {
       within(tabs)
         .getAllByRole('button')
         .map((b) => b.textContent?.trim()),
-    ).toEqual(['Day', 'Projects', 'Settings'])
+    ).toEqual(['Day', 'Week', 'Projects', 'Settings'])
   })
 
   it('opens each view from its tab', async () => {
     render(App)
     await screen.findByLabelText('When')
     expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-current', 'page')
+
+    vi.mocked(EntryService.ListWeek).mockImplementation(() =>
+      resolved({
+        start: '2026-12-14',
+        end: '2026-12-20',
+        days: [],
+        projects: [],
+        dayTotals: [],
+        totalMinutes: 0,
+      }),
+    )
+    await fireEvent.click(screen.getByRole('button', { name: 'Week' }))
+    expect(screen.getByRole('button', { name: 'Week' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByLabelText('Week summary')).toBeInTheDocument()
 
     await fireEvent.click(screen.getByRole('button', { name: 'Projects' }))
     expect(screen.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
